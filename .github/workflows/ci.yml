@@ -1,0 +1,18 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s analyzer -p 'test_*.py'
+      - run: python3 analyzer/analyzer.py > /tmp/flat-report.json
+      - run: python3 analyzer/analyzer.py --bsp-hold > /tmp/hold-report.json
